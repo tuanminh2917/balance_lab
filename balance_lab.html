@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uni Tycoon — Balance Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #07090f;
+  --surface: #0d1220;
+  --card: #111827;
+  --card2: #1a2438;
+  --border: #1e2d45;
+  --border2: #243350;
+  --gold: #e8a020;
+  --gold-dim: #7a5510;
+  --gold-glow: rgba(232,160,32,0.15);
+  --teal: #22d3ee;
+  --green: #4ade80;
+  --red: #f87171;
+  --purple: #a78bfa;
+  --text: #c8bfa8;
+  --text-dim: #5a6070;
+  --text-bright: #ede8d8;
+  --fb: #f59e0b;
+  --ab: #22d3ee;
+  --ub: #a78bfa;
+  --ev: #fb7185;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 15px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ─── Header ─────────────────────────────────────── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+  z-index: 10;
+}
+.header-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.header-title h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: .5px;
+  white-space: nowrap;
+}
+.header-title span {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ctrl-group label {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.ctrl-group input[type=number] {
+  width: 70px;
+  background: var(--card);
+  border: 1px solid var(--border2);
+  color: var(--text-bright);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  outline: none;
+}
+.ctrl-group input:focus { border-color: var(--gold); }
+.ctrl-group input[type=checkbox] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.btn {
+  font-family: 'EB Garamond', serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 18px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  letter-spacing: .3px;
+  transition: all .15s;
+}
+.btn-primary {
+  background: var(--gold);
+  color: #0a0600;
+}
+.btn-primary:hover { background: #f0b840; box-shadow: 0 0 12px var(--gold-glow); }
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text);
+}
+.btn-secondary:hover { border-color: var(--text-dim); }
+.btn-sm {
+  font-size: 12px;
+  padding: 3px 10px;
+}
+.btn-danger { background: transparent; border: 1px solid var(--red); color: var(--red); }
+.btn-danger:hover { background: rgba(248,113,113,.1); }
+
+/* ─── Layout ──────────────────────────────────────── */
+.app-body {
+  display: grid;
+  grid-template-columns: 290px 1fr 300px;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ─── Panels ──────────────────────────────────────── */
+.panel {
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.panel:last-child { border-right: none; border-left: 1px solid var(--border); }
+.panel::-webkit-scrollbar { width: 4px; }
+.panel::-webkit-scrollbar-track { background: transparent; }
+.panel::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.tab-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  padding: 8px 4px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+.tab-btn:hover:not(.active) { color: var(--text); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.section-header {
+  padding: 12px 14px 6px;
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ─── Param Grid ──────────────────────────────────── */
+.param-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+}
+.param-cell {
+  background: var(--card);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.param-cell.full { grid-column: 1/-1; }
+.param-label {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-dim);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.param-symbol {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 12px;
+}
+.param-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border2);
+  color: var(--text-bright);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  width: 100%;
+  outline: none;
+  padding: 2px 0;
+}
+.param-input:focus { border-bottom-color: var(--gold); }
+
+/* ─── Buildings ───────────────────────────────────── */
+.building-list { padding: 0; }
+.building-row {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  align-items: start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  transition: background .1s;
+}
+.building-row:hover { background: var(--card2); }
+.building-row.locked { opacity: .55; }
+
+.b-toggle { accent-color: var(--gold); width: 14px; height: 14px; cursor: pointer; margin-top: 3px; }
+.b-info {}
+.b-header { display: flex; align-items: baseline; gap: 6px; }
+.b-name { font-weight: 700; color: var(--text-bright); font-size: 14px; }
+.b-sub { font-size: 11px; color: var(--text-dim); }
+.b-type {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  letter-spacing: .5px;
+}
+.type-FB { background: rgba(245,158,11,.15); color: var(--fb); }
+.type-AB { background: rgba(34,211,238,.12); color: var(--ab); }
+.type-UB { background: rgba(167,139,250,.12); color: var(--ub); }
+
+.b-bonuses {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 3px;
+  line-height: 1.6;
+}
+.b-bonus-pos { color: var(--green); }
+.b-bonus-neg { color: var(--red); }
+.b-cost { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gold); white-space: nowrap; }
+.b-unlock-input {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.b-unlock-label { font-size: 9px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+.b-unlock-at {
+  width: 44px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--teal);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  outline: none;
+  text-align: center;
+}
+.b-unlock-at:focus { border-color: var(--teal); }
+
+/* ─── Events ──────────────────────────────────────── */
+.event-list { padding: 0; }
+.event-row {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.event-row:hover { background: var(--card2); }
+.ev-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.ev-toggle { accent-color: var(--ev); width: 14px; height: 14px; cursor: pointer; }
+.ev-name { font-weight: 600; color: var(--text-bright); font-size: 14px; flex: 1; }
+.ev-trigger {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(251,113,133,.12);
+  color: var(--ev);
+}
+.ev-desc { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+.ev-effects { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--text-dim); margin-bottom: 6px; }
+.ev-prob-row { display: flex; align-items: center; gap: 8px; }
+.ev-prob-row label { font-size: 10px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+.ev-prob { width: 80px; accent-color: var(--ev); }
+.ev-prob-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ev); width: 30px; text-align: right; }
+.ev-cost { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--gold-dim); }
+
+.event-creator {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.event-creator h4 { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--text-dim); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 8px; }
+.ev-form { display: flex; flex-direction: column; gap: 6px; }
+.ev-field { display: flex; flex-direction: column; gap: 2px; }
+.ev-field label { font-size: 10px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+.ev-field input, .ev-field select, .ev-field textarea {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  color: var(--text-bright);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  padding: 4px 7px;
+  border-radius: 3px;
+  outline: none;
+}
+.ev-field input:focus, .ev-field select:focus, .ev-field textarea:focus { border-color: var(--ev); }
+.ev-field textarea { resize: vertical; min-height: 50px; font-size: 11px; }
+
+/* ─── Center Panel ────────────────────────────────── */
+.center-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.charts-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto auto;
+  gap: 12px;
+}
+.charts-area::-webkit-scrollbar { width: 4px; }
+.charts-area::-webkit-scrollbar-thumb { background: var(--border2); }
+
+.chart-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  position: relative;
+}
+.chart-card.wide { grid-column: 1/-1; }
+.chart-title {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.chart-stat {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-bright);
+  font-family: 'JetBrains Mono', monospace;
+}
+.chart-stat.gold { color: var(--gold); }
+.chart-stat.teal { color: var(--teal); }
+.chart-stat.green { color: var(--green); }
+.chart-stat.purple { color: var(--purple); }
+canvas { display: block; }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-dim);
+  gap: 10px;
+  grid-column: 1/-1;
+  padding: 60px 20px;
+}
+.empty-state .icon { font-size: 48px; opacity: .3; }
+.empty-state p { font-size: 14px; text-align: center; line-height: 1.6; }
+
+/* Stats table */
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+.stats-table th {
+  color: var(--text-dim);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.stats-table td {
+  padding: 4px 8px;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+.stats-table tr:last-child td { border-bottom: none; }
+.stats-table .val-pos { color: var(--green); }
+.stats-table .val-neg { color: var(--red); }
+.stats-table .val-gold { color: var(--gold); }
+
+/* ─── Log Panel ───────────────────────────────────── */
+.log-header {
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.log-entries { padding: 0; }
+.log-entry {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.log-entry:hover { background: var(--card); }
+.log-sem {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  min-width: 42px;
+  padding-top: 1px;
+}
+.log-msg { flex: 1; line-height: 1.5; }
+.log-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.log-type-building .log-dot { background: var(--teal); }
+.log-type-event .log-dot { background: var(--ev); }
+.log-type-info .log-dot { background: var(--text-dim); }
+.log-type-milestone .log-dot { background: var(--gold); }
+.log-type-building .log-msg { color: var(--teal); }
+.log-type-event .log-msg { color: var(--ev); }
+.log-type-milestone .log-msg { color: var(--gold); }
+
+/* ─── Badges & Misc ───────────────────────────────── */
+.badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+/* Scrollbar for all */
+* { scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+
+/* Effect highlight */
+.eff-pos { color: var(--green); font-weight: 600; }
+.eff-neg { color: var(--red); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <h1>⚗ Uni Tycoon Balance Lab</h1>
+    <span>v0.1 alpha</span>
+  </div>
+  <div class="header-controls">
+    <div class="ctrl-group">
+      <label>Semesters</label>
+      <input type="number" id="num-semesters" value="12" min="1" max="100">
+    </div>
+    <div class="ctrl-group">
+      <label>Ticks/sem</label>
+      <input type="number" id="ticks-per-sem" value="120" min="10" max="1000">
+    </div>
+    <div class="ctrl-group">
+      <label>Seed</label>
+      <input type="number" id="rng-seed" value="42" min="0" max="9999">
+    </div>
+    <div class="ctrl-group">
+      <label for="auto-random-seed">Auto seed</label>
+      <input type="checkbox" id="auto-random-seed">
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="resetSim()">↺ Reset</button>
+    <button class="btn btn-primary" onclick="runSimulation()">▶ Run Simulation</button>
+  </div>
+</header>
+
+<div class="app-body">
+
+  <!-- LEFT: Config Panel -->
+  <div class="panel" id="left-panel">
+    <div class="panel-tabs">
+      <button class="tab-btn active" onclick="showTab('params')">Params</button>
+      <button class="tab-btn" onclick="showTab('buildings')">Buildings</button>
+      <button class="tab-btn" onclick="showTab('events')">Events</button>
+    </div>
+
+    <!-- PARAMS TAB -->
+    <div class="tab-content active" id="tab-params">
+      <div class="section-header">Initial Resources</div>
+      <div class="param-grid">
+        <div class="param-cell full">
+          <div class="param-label">Gold <span class="param-symbol">G</span></div>
+          <input class="param-input" id="p-G" type="number" value="0">
+        </div>
+        <div class="param-cell full">
+          <div class="param-label">Student Cap <span class="param-symbol">cap</span></div>
+          <input class="param-input" id="p-cap" type="number" value="4000">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">Happiness <span class="param-symbol">H</span></div>
+          <input class="param-input" id="p-H" type="number" value="30" min="0" max="100">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">Academic <span class="param-symbol">A</span></div>
+          <input class="param-input" id="p-A" type="number" value="30" min="0" max="100">
+        </div>
+      </div>
+      <div class="section-header">Dynamic Coefficients</div>
+      <div class="param-grid">
+        <div class="param-cell">
+          <div class="param-label">Facility income/tick <span class="param-symbol">α</span></div>
+          <input class="param-input" id="p-alpha" type="number" value="10" step="0.1">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">Student income/sem <span class="param-symbol">β</span></div>
+          <input class="param-input" id="p-beta" type="number" value="1" step="0.1">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">Max freshmen cap <span class="param-symbol">γ</span></div>
+          <input class="param-input" id="p-gamma" type="number" value="2000">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">H peak multiplier <span class="param-symbol">μ</span></div>
+          <input class="param-input" id="p-mu" type="number" value="1.0" step="0.05">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">Max burnout drops <span class="param-symbol">δ</span></div>
+          <input class="param-input" id="p-delta" type="number" value="2000">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">Misery dropout scale <span class="param-symbol">ε</span></div>
+          <input class="param-input" id="p-epsilon" type="number" value="2000">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">Ecstasy attract scale <span class="param-symbol">ζ</span></div>
+          <input class="param-input" id="p-zeta" type="number" value="500">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">Graduation base peak <span class="param-symbol">θ</span></div>
+          <input class="param-input" id="p-theta" type="number" value="20" step="0.5">
+        </div>
+      </div>
+      <div class="section-header">Editable Balance Params</div>
+      <div class="param-grid">
+        <div class="param-cell">
+          <div class="param-label">A phase1 target <span class="param-symbol">p1</span></div>
+          <input class="param-input" id="p-p1" type="number" value="0.70" step="0.01" min="0" max="1">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">A phase2 target <span class="param-symbol">p2</span></div>
+          <input class="param-input" id="p-p2" type="number" value="0.85" step="0.01" min="0" max="1">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">Intake exponent <span class="param-symbol">iexp</span></div>
+          <input class="param-input" id="p-intake-exp" type="number" value="2" step="1" min="1">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">Burnout exponent <span class="param-symbol">bexp</span></div>
+          <input class="param-input" id="p-burnout-exp" type="number" value="4" step="1" min="1">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">A inflection 1 <span class="param-symbol">t1</span></div>
+          <input class="param-input" id="p-t1" type="number" value="30">
+        </div>
+        <div class="param-cell">
+          <div class="param-label">A inflection 2 <span class="param-symbol">t2</span></div>
+          <input class="param-input" id="p-t2" type="number" value="70">
+        </div>
+        <div class="param-cell full">
+          <div class="param-label">H neutral threshold <span class="param-symbol">H₀</span></div>
+          <input class="param-input" id="p-neutral-h" type="number" value="50">
+        </div>
+      </div>
+    </div>
+
+    <!-- BUILDINGS TAB -->
+    <div class="tab-content" id="tab-buildings">
+      <div class="section-header" style="display:flex;justify-content:space-between;">
+        <span>9 Buildings · Pre-configure</span>
+        <span style="font-size:9px;color:var(--text-dim)">Sem 0 = start</span>
+      </div>
+      <div class="building-list" id="building-list"></div>
+    </div>
+
+    <!-- EVENTS TAB -->
+    <div class="tab-content" id="tab-events">
+      <div class="event-creator">
+        <h4>＋ New Event</h4>
+        <div class="ev-form">
+          <div class="ev-field">
+            <label>Name</label>
+            <input id="ev-new-name" type="text" placeholder="Học bổng mùa hè...">
+          </div>
+          <div class="ev-field">
+            <label>Description</label>
+            <input id="ev-new-desc" type="text" placeholder="Short description">
+          </div>
+          <div class="ev-field">
+            <label>Trigger</label>
+            <select id="ev-new-trigger">
+              <option value="random">Random (per semester)</option>
+              <option value="semester_start">Semester Start</option>
+              <option value="semester_mid">Semester Mid</option>
+            </select>
+          </div>
+          <div class="ev-field">
+            <label>Probability (0–1)</label>
+            <input id="ev-new-prob" type="number" value="0.3" step="0.05" min="0" max="1">
+          </div>
+          <div class="ev-field">
+            <label>Cost (G)</label>
+            <input id="ev-new-cost" type="number" value="0" min="0">
+          </div>
+          <div class="ev-field">
+            <label>Effects JSON (e.g. {"H":10,"A":-5})</label>
+            <textarea id="ev-new-effects">{"H": 0, "A": 0, "alpha_pct": 0, "G_flat": 0}</textarea>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="addCustomEvent()">Add Event</button>
+        </div>
+      </div>
+      <div class="event-list" id="event-list"></div>
+    </div>
+  </div>
+
+  <!-- CENTER: Charts -->
+  <div class="center-panel">
+    <div class="charts-area" id="charts-area">
+      <div class="empty-state" id="empty-state">
+        <div class="icon">🎓</div>
+        <p>Configure parameters, buildings, and events<br>then press <strong>Run Simulation</strong> to begin.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Log -->
+  <div class="panel" id="right-panel">
+    <div class="log-header">
+      <span>Activity Log</span>
+      <button class="btn btn-secondary btn-sm" onclick="clearLog()">Clear</button>
+    </div>
+    <div class="log-entries" id="log-entries">
+      <div class="log-entry log-type-info">
+        <div class="log-dot"></div>
+        <div class="log-sem">—</div>
+        <div class="log-msg" style="color:var(--text-dim)">Simulation log will appear here.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// SEEDED RNG
+// ═══════════════════════════════════════════════════
+function mulberry32(seed) {
+  return function() {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+let rng = mulberry32(42);
+
+// ═══════════════════════════════════════════════════
+// BUILDINGS DATA
+// ═══════════════════════════════════════════════════
+const BUILDINGS_DEF = [
+  {
+    id:'B6', name:'B6', sub:'Dormitory', type:'FB', cost:1000,
+    bonus:{ student_cap:2000, H:10, alpha:15, gamma:300, mu:0.1 },
+    desc:'Basic dorm. Raises capacity, happiness, and passive income.'
+  },
+  {
+    id:'B8', name:'B8', sub:'Dormitory', type:'FB', cost:8000,
+    bonus:{ alpha:60, gamma:3000, mu:0.25, epsilon:400, zeta:300, theta:1.5 },
+    desc:'Advanced dorm. Strong intake and graduation scaling bonuses.'
+  },
+  {
+    id:'D2A', name:'D2A', sub:'Canteen', type:'FB', cost:2500,
+    bonus:{ student_cap:3000, H:15, alpha:35, gamma:1200, mu:0.15, zeta:150 },
+    desc:'Student canteen. Biggest happiness source and retention boost.'
+  },
+  {
+    id:'D6', name:'D6', sub:'Classroom', type:'AB', cost:1500,
+    bonus:{ student_cap:2000, A:10, beta:500, gamma:500 },
+    desc:'Standard classroom. Entry-level academic building.'
+  },
+  {
+    id:'C7', name:'C7', sub:'Research Lab', type:'AB', cost:12000,
+    bonus:{ beta:4000, gamma:4000, delta:1000, theta:2.0 },
+    desc:'Large lab expansion. Big income and enrollment pressure shift.'
+  },
+  {
+    id:'D8', name:'D8', sub:'Adv. Classroom', type:'AB', cost:4500,
+    bonus:{ student_cap:3000, A:15, beta:2000, gamma:1500, delta:500, theta:0.5 },
+    desc:'Advanced teaching. Significant graduation and burnout effect.'
+  },
+  {
+    id:'C1', name:'C1', sub:'Administration', type:'UB', cost:20000,
+    bonus:{ delta:-500, zeta:300 },
+    desc:'Admin controls. Reduces academic burnout and improves attraction.'
+  },
+  {
+    id:'C2', name:'C2', sub:'Administration', type:'UB', cost:30000,
+    bonus:{ beta:15, mu:0.4, epsilon:-300 },
+    desc:'Policy office. Alters semester income and dropout response curve.'
+  },
+  {
+    id:'TQB', name:'Thư viện', sub:'Tạ Quang Bửu', type:'UB', cost:50000,
+    bonus:{ gamma:3000, delta:-1000, theta:3.0 },
+    desc:'Iconic library. Heavy graduation boost and lower burnout pressure.'
+  }
+];
+
+const DEFAULT_BUILDING_SETUP = {
+  B6:  { active: true,  unlockAt: 2 },
+  B8:  { active: true,  unlockAt: 3 },
+  D2A: { active: false, unlockAt: 0 },
+  D6:  { active: true,  unlockAt: 2 },
+  C7:  { active: true,  unlockAt: 4 },
+  D8:  { active: false, unlockAt: 0 },
+  C1:  { active: false, unlockAt: 0 },
+  C2:  { active: false, unlockAt: 0 },
+  TQB: { active: false, unlockAt: 0 }
+};
+
+let buildingStates = BUILDINGS_DEF.map(b => {
+  const defaults = DEFAULT_BUILDING_SETUP[b.id] || { active: true, unlockAt: 0 };
+  return {
+    ...b,
+    active: defaults.active,
+    unlockAt: defaults.unlockAt,
+    bonus: { ...b.bonus }
+  };
+});
+
+// ═══════════════════════════════════════════════════
+// EVENTS DATA
+// ═══════════════════════════════════════════════════
+let eventsList = [
+  {
+    id:'nhap_hoc', name:'Nhập học', desc:'Enrollment intake event at semester start.',
+    trigger:'semester_start', prob:1.0, cost:0, enabled:true,
+    effects:{ S_boost:true }
+  },
+  {
+    id:'thu_tien', name:'Thu tiền cuối kì', desc:'Mid-semester tuition collection.',
+    trigger:'semester_mid', prob:1.0, cost:0, enabled:true,
+    effects:{ G_flat:'S_total' }
+  },
+  {
+    id:'nang_cap_tien_ich', name:'Nâng cấp tiện ích', desc:'Facilities upgrade campaign.',
+    trigger:'random', prob:0.35, cost:800, enabled:true,
+    effects:{ H:12, A:-2 }
+  },
+  {
+    id:'ap_luc_thi_cu', name:'Áp lực thi cử', desc:'Exam pressure cycle impacts students.',
+    trigger:'random', prob:0.35, cost:0, enabled:true,
+    effects:{ H:-14, A:8 }
+  },
+  {
+    id:'chuong_trinh_co_van', name:'Chương trình cố vấn', desc:'Mentorship program with operating cost.',
+    trigger:'random', prob:0.30, cost:1200, enabled:true,
+    effects:{ H:6, A:10 }
+  },
+  {
+    id:'qua_tai_mon_hoc', name:'Quá tải môn học', desc:'Course overload lowers morale and academics.',
+    trigger:'random', prob:0.30, cost:0, enabled:true,
+    effects:{ H:-8, A:-12 }
+  }
+];
+
+const DEFAULT_EVENT_COUNT = eventsList.length;
+
+// ═══════════════════════════════════════════════════
+// FORMULA ENGINE
+// ═══════════════════════════════════════════════════
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function f_freshmen_A(A, gamma, p) {
+  const { p1, p2, iexp: exp, t1, t2 } = p;
+  if (A <= t1) return gamma * p1 * Math.pow(A / t1, exp);
+  if (A <= t2) return gamma * p1 + gamma * (p2 - p1) * Math.pow((A - t1) / (t2 - t1), exp);
+  return gamma * 1.0 - gamma * (1.0 - p2) * Math.pow((100 - A) / (100 - t2), exp);
+}
+
+function f_freshmen_H(H, mu) {
+  const k = 1 / 50;
+  const c = (mu * Math.E) / 50;
+  return c * H * Math.exp(-k * H);
+}
+
+function f_out_A(A, delta, burnout_exp) {
+  return delta * Math.pow(A / 100, burnout_exp);
+}
+
+function f_out_H(H, epsilon, zeta, neutral_H) {
+  if (H < neutral_H) return epsilon * (1 - H / neutral_H);
+  return -zeta * ((H - neutral_H) / neutral_H);
+}
+
+function calc_grad_rate(A, H, theta, t2, neutral_H) {
+  let base;
+  if (A <= t2) base = theta - 20 * Math.pow((t2 - A) / t2, 2);
+  else base = theta - 10 * Math.pow((A - t2) / (100 - t2), 2);
+  const penalty = Math.max(0, theta - base);
+  const recovery = Math.max(0, (H - neutral_H) / neutral_H);
+  const grad_pct = base + penalty * recovery;
+  return clamp(grad_pct, 0, 100) / 100;
+}
+
+// ═══════════════════════════════════════════════════
+// SIMULATION
+// ═══════════════════════════════════════════════════
+function getConfig() {
+  return {
+    G: +document.getElementById('p-G').value,
+    student_cap: +document.getElementById('p-cap').value,
+    H: +document.getElementById('p-H').value,
+    A: +document.getElementById('p-A').value,
+    alpha: +document.getElementById('p-alpha').value,
+    beta: +document.getElementById('p-beta').value,
+    gamma: +document.getElementById('p-gamma').value,
+    mu: +document.getElementById('p-mu').value,
+    delta: +document.getElementById('p-delta').value,
+    epsilon: +document.getElementById('p-epsilon').value,
+    zeta: +document.getElementById('p-zeta').value,
+    theta: +document.getElementById('p-theta').value,
+    p1: +document.getElementById('p-p1').value,
+    p2: +document.getElementById('p-p2').value,
+    intake_exp: +document.getElementById('p-intake-exp').value,
+    burnout_exp: +document.getElementById('p-burnout-exp').value,
+    t1: +document.getElementById('p-t1').value,
+    t2: +document.getElementById('p-t2').value,
+    neutral_H: +document.getElementById('p-neutral-h').value,
+  };
+}
+
+function applyBuildingBonus(state, b) {
+  const bns = b.bonus;
+  if (bns.student_cap) state.student_cap += bns.student_cap;
+  if (bns.H)     state.H     = Math.min(100, state.H + bns.H);
+  if (bns.A)     state.A     = Math.min(100, state.A + bns.A);
+  if (bns.alpha) state.alpha += bns.alpha;
+  if (bns.beta)  state.beta  += bns.beta;
+  if (bns.gamma) state.gamma += bns.gamma;
+  if (bns.mu)    state.mu    += bns.mu;
+  if (bns.delta) state.delta += bns.delta;
+  if (bns.epsilon) state.epsilon += bns.epsilon;
+  if (bns.zeta)  state.zeta  += bns.zeta;
+  if (bns.theta) state.theta += bns.theta;
+}
+
+let simHistory = null;
+let charts = {};
+
+function getRunSeed() {
+  const seedInput = document.getElementById('rng-seed');
+  const autoSeed = document.getElementById('auto-random-seed').checked;
+
+  if (autoSeed) {
+    let nextSeed;
+    if (window.crypto && window.crypto.getRandomValues) {
+      const random = new Uint32Array(1);
+      window.crypto.getRandomValues(random);
+      nextSeed = random[0] % 10000;
+    } else {
+      nextSeed = Math.floor(Math.random() * 10000);
+    }
+    seedInput.value = String(nextSeed);
+  }
+
+  const parsedSeed = Number(seedInput.value);
+  if (!Number.isFinite(parsedSeed)) return 0;
+  return Math.max(0, Math.min(9999, Math.floor(parsedSeed)));
+}
+
+function runSimulation() {
+  const numSems = +document.getElementById('num-semesters').value;
+  const ticksPerSem = +document.getElementById('ticks-per-sem').value;
+  const seed = getRunSeed();
+  rng = mulberry32(seed);
+
+  const cfg = getConfig();
+  let st = { ...cfg, S_total: 0 };
+
+  const params = {
+    p1: cfg.p1, p2: cfg.p2, iexp: cfg.intake_exp,
+    t1: cfg.t1, t2: cfg.t2
+  };
+
+  const history = [];
+  const logBuf = [];
+
+  const addLog = (sem, msg, type) => logBuf.push({ sem, msg, type });
+
+  // Apply buildings scheduled for sem 0
+  for (const b of buildingStates) {
+    if (!b.active || b.unlockAt !== 0) continue;
+    if (st.G >= b.cost) {
+      st.G -= b.cost;
+      applyBuildingBonus(st, b);
+      addLog(0, `Unlocked ${b.name} — ${b.sub} (−${b.cost.toLocaleString()}G)`, 'building');
+    } else {
+      addLog(0, `Insufficient gold for ${b.name} at sem 0`, 'info');
+    }
+  }
+
+  addLog(0, `Simulation started · ${numSems} semesters · seed ${seed}`, 'info');
+
+  for (let sem = 1; sem <= numSems; sem++) {
+    // Apply scheduled buildings
+    for (const b of buildingStates) {
+      if (!b.active || b.unlockAt !== sem) continue;
+      if (st.G >= b.cost) {
+        st.G -= b.cost;
+        applyBuildingBonus(st, b);
+        addLog(sem, `Unlocked ${b.name} — ${b.sub} (−${b.cost.toLocaleString()}G)`, 'building');
+      } else {
+        addLog(sem, `Skipped ${b.name}: insufficient gold (need ${b.cost.toLocaleString()}G, have ${Math.round(st.G).toLocaleString()}G)`, 'info');
+      }
+    }
+
+    // Game ticks: passive gold
+    st.G += st.alpha * ticksPerSem;
+
+    // Local H/A modifiers from start-phase events this semester
+    let dH = 0, dA = 0;
+    const semEvents = [];
+
+    const applyEventEffects = (ev, phase) => {
+      if (ev.cost && st.G < ev.cost) return false; // skip if can't afford
+      st.G -= (ev.cost || 0);
+
+      const eff = ev.effects || {};
+      if (phase === 'start') {
+        if (eff.H) dH += eff.H;
+        if (eff.A) dA += eff.A;
+      }
+      if (eff.alpha_pct) st.alpha += eff.alpha_pct * st.alpha;
+      if (eff.G_flat === 'S_total') st.G += st.S_total;
+      if (eff.G_flat && typeof eff.G_flat === 'number') st.G += eff.G_flat;
+      if (eff.gamma_pct) st.gamma += eff.gamma_pct * st.gamma;
+
+      semEvents.push(ev.name);
+
+      let effStr = Object.entries(eff)
+        .filter(([k]) => !['S_boost','G_flat','gamma_pct','alpha_pct'].includes(k))
+        .map(([k,v]) => `${k}${v>0?'+':''}${v}`).join(' ');
+      if (eff.G_flat === 'S_total') effStr = effStr ? `${effStr} +G(S_total)` : `+G(S_total)`;
+      if (eff.alpha_pct) effStr += ` α+${(eff.alpha_pct*100).toFixed(0)}%`;
+      addLog(sem, `${ev.name}: ${effStr} ${ev.cost ? `(−${ev.cost}G)` : ''}`, 'event');
+      return true;
+    };
+
+    // Semester-start and random events affect this semester's H/A
+    for (const ev of eventsList) {
+      if (!ev.enabled) continue;
+      let triggers = false;
+      if (ev.trigger === 'semester_start') triggers = true;
+      else if (ev.trigger === 'random') triggers = rng() < ev.prob;
+      if (!triggers) continue;
+      applyEventEffects(ev, 'start');
+    }
+
+    const H = clamp(st.H + dH, 0, 100);
+    const A = clamp(st.A + dA, 0, 100);
+
+    // Semester formulas
+    const fa = f_freshmen_A(A, st.gamma, params);
+    const fh = f_freshmen_H(H, st.mu);
+    const freshmen = Math.max(0, fa * fh);
+
+    const out_a = f_out_A(A, st.delta, cfg.burnout_exp);
+    const out_h = f_out_H(H, st.epsilon, st.zeta, cfg.neutral_H);
+    const dropouts = Math.max(0, out_a + out_h);
+
+    const grad_rate = calc_grad_rate(A, H, st.theta, cfg.t2, cfg.neutral_H);
+    const graduated = st.S_total * grad_rate;
+
+    const dS = freshmen - dropouts - graduated;
+    st.S_total = clamp(st.S_total + dS, 0, st.student_cap);
+
+    // End-of-semester gold from students (design model: beta + S_total)
+    st.G += st.beta + st.S_total;
+
+    // Mid-semester events (e.g. tuition collection) apply after student updates.
+    for (const ev of eventsList) {
+      if (!ev.enabled || ev.trigger !== 'semester_mid') continue;
+      applyEventEffects(ev, 'mid');
+    }
+
+    // Milestones
+    if (sem === 1 || sem % 5 === 0 || st.S_total >= st.student_cap * 0.9) {
+      if (st.S_total >= st.student_cap * 0.9)
+        addLog(sem, `⚠ Approaching student cap (${Math.round(st.S_total)}/${st.student_cap})`, 'milestone');
+    }
+    if (Math.round(st.S_total) > 0 && Math.round(st.S_total - dS) === 0 && dS > 0)
+      addLog(sem, `🎓 First students enrolled!`, 'milestone');
+
+    history.push({
+      sem,
+      G: Math.round(st.G),
+      S: Math.round(st.S_total),
+      S_cap: st.student_cap,
+      H: Math.round(H * 10) / 10,
+      A: Math.round(A * 10) / 10,
+      freshmen: Math.round(freshmen),
+      dropouts: Math.round(dropouts),
+      graduated: Math.round(graduated),
+      dS: Math.round(dS),
+      alpha: Math.round(st.alpha * 10) / 10,
+      events: semEvents
+    });
+  }
+
+  addLog(numSems, `✓ Simulation complete · Final G: ${Math.round(st.G).toLocaleString()} · Final S: ${Math.round(st.S_total).toLocaleString()}`, 'milestone');
+
+  simHistory = history;
+  renderCharts(history);
+  renderLogEntries(logBuf);
+}
+
+function resetSim() {
+  simHistory = null;
+  document.getElementById('charts-area').innerHTML = `
+    <div class="empty-state" id="empty-state">
+      <div class="icon">🎓</div>
+      <p>Configure parameters, buildings, and events<br>then press <strong>Run Simulation</strong> to begin.</p>
+    </div>`;
+  Object.values(charts).forEach(c => c.destroy && c.destroy());
+  charts = {};
+  document.getElementById('log-entries').innerHTML = `
+    <div class="log-entry log-type-info">
+      <div class="log-dot"></div>
+      <div class="log-sem">—</div>
+      <div class="log-msg" style="color:var(--text-dim)">Log cleared.</div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════
+const CHART_DEFAULTS = {
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: { duration: 400 },
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      backgroundColor: '#1a2438',
+      borderColor: '#1e2d45',
+      borderWidth: 1,
+      titleColor: '#c8bfa8',
+      bodyColor: '#c8bfa8',
+      titleFont: { family: 'JetBrains Mono', size: 10 },
+      bodyFont: { family: 'JetBrains Mono', size: 11 }
+    }
+  },
+  scales: {
+    x: {
+      ticks: { color: '#5a6070', font: { family: 'JetBrains Mono', size: 9 }, maxTicksLimit: 10 },
+      grid: { color: '#1e2d45' }
+    },
+    y: {
+      ticks: { color: '#5a6070', font: { family: 'JetBrains Mono', size: 9 }, maxTicksLimit: 6 },
+      grid: { color: '#1e2d45' }
+    }
+  }
+};
+
+function makeLineDataset(data, color, fill = false) {
+  return {
+    data,
+    borderColor: color,
+    backgroundColor: fill ? color + '22' : 'transparent',
+    borderWidth: 2,
+    pointRadius: data.length <= 30 ? 3 : 0,
+    pointHoverRadius: 4,
+    pointBackgroundColor: color,
+    tension: 0.35,
+    fill
+  };
+}
+
+function renderCharts(hist) {
+  const area = document.getElementById('charts-area');
+  area.innerHTML = `
+    <div class="chart-card">
+      <div class="chart-title">Gold <span class="chart-stat gold" id="stat-G">—</span></div>
+      <div style="height:160px"><canvas id="chart-G"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Students <span class="chart-stat teal" id="stat-S">—</span></div>
+      <div style="height:160px"><canvas id="chart-S"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Happiness <span class="chart-stat green" id="stat-H">—</span></div>
+      <div style="height:140px"><canvas id="chart-H"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Academic <span class="chart-stat purple" id="stat-A">—</span></div>
+      <div style="height:140px"><canvas id="chart-A"></canvas></div>
+    </div>
+    <div class="chart-card wide">
+      <div class="chart-title">Student Flow per Semester (Freshmen / Dropouts / Graduates)</div>
+      <div style="height:140px"><canvas id="chart-flow"></canvas></div>
+    </div>
+    <div class="chart-card wide">
+      <div class="chart-title">Summary Statistics</div>
+      <table class="stats-table" id="stats-table"></table>
+    </div>`;
+
+  const labels = hist.map(h => `S${h.sem}`);
+  const cfg = (id, datasets, yLabel) => ({
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      ...CHART_DEFAULTS,
+      scales: {
+        ...CHART_DEFAULTS.scales,
+        y: { ...CHART_DEFAULTS.scales.y, title: { display: !!yLabel, text: yLabel, color: '#5a6070', font: { size: 9, family: 'JetBrains Mono' } } }
+      }
+    }
+  });
+
+  charts.G = new Chart(document.getElementById('chart-G'), cfg(
+    'chart-G', [makeLineDataset(hist.map(h => h.G), '#e8a020', true)], 'G'));
+  charts.S = new Chart(document.getElementById('chart-S'), cfg(
+    'chart-S', [
+      makeLineDataset(hist.map(h => h.S), '#22d3ee', true),
+      { ...makeLineDataset(hist.map(h => h.S_cap), '#22d3ee33'), borderDash: [4,4], borderWidth: 1 }
+    ], 'Students'));
+  charts.H = new Chart(document.getElementById('chart-H'), cfg(
+    'chart-H', [makeLineDataset(hist.map(h => h.H), '#4ade80', true)], '0–100'));
+  charts.A = new Chart(document.getElementById('chart-A'), cfg(
+    'chart-A', [makeLineDataset(hist.map(h => h.A), '#a78bfa', true)], '0–100'));
+
+  charts.flow = new Chart(document.getElementById('chart-flow'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Freshmen', data: hist.map(h => h.freshmen), backgroundColor: '#22d3ee44', borderColor: '#22d3ee', borderWidth: 1 },
+        { label: 'Dropouts', data: hist.map(h => -h.dropouts), backgroundColor: '#f8717144', borderColor: '#f87171', borderWidth: 1 },
+        { label: 'Graduated', data: hist.map(h => -h.graduated), backgroundColor: '#a78bfa44', borderColor: '#a78bfa', borderWidth: 1 },
+      ]
+    },
+    options: {
+      ...CHART_DEFAULTS,
+      plugins: {
+        ...CHART_DEFAULTS.plugins,
+        legend: {
+          display: true,
+          labels: { color: '#c8bfa8', font: { family: 'JetBrains Mono', size: 9 }, boxWidth: 10 }
+        }
+      },
+      scales: {
+        ...CHART_DEFAULTS.scales,
+        x: { ...CHART_DEFAULTS.scales.x, stacked: false },
+        y: { ...CHART_DEFAULTS.scales.y, stacked: false }
+      }
+    }
+  });
+
+  // Update stat badges
+  const lastG = hist[hist.length - 1].G;
+  const lastS = hist[hist.length - 1].S;
+  const lastH = hist[hist.length - 1].H;
+  const lastA = hist[hist.length - 1].A;
+  document.getElementById('stat-G').textContent = lastG.toLocaleString();
+  document.getElementById('stat-S').textContent = lastS.toLocaleString();
+  document.getElementById('stat-H').textContent = lastH;
+  document.getElementById('stat-A').textContent = lastA;
+
+  // Summary table
+  const avg = arr => Math.round(arr.reduce((s,v) => s+v, 0) / arr.length);
+  const max = arr => Math.round(Math.max(...arr));
+  const min = arr => Math.round(Math.min(...arr));
+  const rows = [
+    ['Gold (G)', avg(hist.map(h=>h.G)).toLocaleString(), min(hist.map(h=>h.G)).toLocaleString(), max(hist.map(h=>h.G)).toLocaleString(), 'val-gold'],
+    ['Students (S)', avg(hist.map(h=>h.S)), min(hist.map(h=>h.S)), max(hist.map(h=>h.S)), ''],
+    ['Happiness (H)', avg(hist.map(h=>h.H)), min(hist.map(h=>h.H)), max(hist.map(h=>h.H)), ''],
+    ['Academic (A)', avg(hist.map(h=>h.A)), min(hist.map(h=>h.A)), max(hist.map(h=>h.A)), ''],
+    ['Freshmen/sem', avg(hist.map(h=>h.freshmen)), min(hist.map(h=>h.freshmen)), max(hist.map(h=>h.freshmen)), 'val-pos'],
+    ['Dropouts/sem', avg(hist.map(h=>h.dropouts)), min(hist.map(h=>h.dropouts)), max(hist.map(h=>h.dropouts)), 'val-neg'],
+    ['Graduates/sem', avg(hist.map(h=>h.graduated)), min(hist.map(h=>h.graduated)), max(hist.map(h=>h.graduated)), ''],
+  ];
+  const tbl = document.getElementById('stats-table');
+  tbl.innerHTML = `<tr><th>Metric</th><th>Avg</th><th>Min</th><th>Max</th></tr>` +
+    rows.map(([m,a,lo,hi,cls]) =>
+      `<tr><td>${m}</td><td class="${cls}">${a}</td><td>${lo}</td><td class="${cls}">${hi}</td></tr>`
+    ).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// LOG
+// ═══════════════════════════════════════════════════
+function renderLogEntries(entries) {
+  const container = document.getElementById('log-entries');
+  container.innerHTML = entries.reverse().map(e => `
+    <div class="log-entry log-type-${e.type}">
+      <div class="log-dot"></div>
+      <div class="log-sem">Sem ${e.sem}</div>
+      <div class="log-msg">${e.msg}</div>
+    </div>`).join('');
+}
+
+function clearLog() {
+  document.getElementById('log-entries').innerHTML = `
+    <div class="log-entry log-type-info">
+      <div class="log-dot"></div>
+      <div class="log-sem">—</div>
+      <div class="log-msg" style="color:var(--text-dim)">Log cleared.</div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// UI: BUILDINGS
+// ═══════════════════════════════════════════════════
+function bonusStr(bonus) {
+  return Object.entries(bonus).map(([k, v]) => {
+    const sign = v > 0 ? '+' : '';
+    const cls = v > 0 ? 'b-bonus-pos' : 'b-bonus-neg';
+    const name = { student_cap:'cap', H:'H', A:'A', alpha:'α', beta:'β', gamma:'γ', mu:'μ', delta:'δ', epsilon:'ε', zeta:'ζ', theta:'θ' }[k] || k;
+    return `<span class="${cls}">${sign}${v} ${name}</span>`;
+  }).join(' ');
+}
+
+function renderBuildings() {
+  const list = document.getElementById('building-list');
+  list.innerHTML = buildingStates.map((b, i) => `
+    <div class="building-row">
+      <input type="checkbox" class="b-toggle" ${b.active ? 'checked' : ''} onchange="buildingStates[${i}].active = this.checked">
+      <div class="b-info">
+        <div class="b-header">
+          <span class="b-name">${b.name}</span>
+          <span class="b-sub">${b.sub}</span>
+          <span class="b-type type-${b.type}">${b.type}</span>
+        </div>
+        <div class="b-bonuses">${bonusStr(b.bonus)}</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:2px">${b.desc}</div>
+      </div>
+      <div class="b-unlock-input">
+        <span class="b-cost">⬡ ${b.cost.toLocaleString()}G</span>
+        <span class="b-unlock-label">Unlock Sem</span>
+        <input type="number" class="b-unlock-at" value="${b.unlockAt}" min="0"
+          onchange="buildingStates[${i}].unlockAt = +this.value">
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// UI: EVENTS
+// ═══════════════════════════════════════════════════
+function effectsLabel(effects) {
+  return Object.entries(effects).map(([k, v]) => {
+    if (k === 'G_flat') return typeof v === 'string' ? `+G(${v})` : `G${v > 0 ? '+' : ''}${v}`;
+    if (k === 'gamma_pct') return `γ+${(v * 100).toFixed(0)}%`;
+    if (k === 'alpha_pct') return `α+${(v * 100).toFixed(0)}%`;
+    if (k === 'S_boost') return '';
+    const sign = v > 0 ? '+' : '';
+    return `${k}${sign}${v}`;
+  }).filter(Boolean).join(' ');
+}
+
+function renderEvents() {
+  const list = document.getElementById('event-list');
+  list.innerHTML = eventsList.map((ev, i) => `
+    <div class="event-row">
+      <div class="ev-header">
+        <input type="checkbox" class="ev-toggle" ${ev.enabled ? 'checked' : ''} onchange="eventsList[${i}].enabled = this.checked">
+        <span class="ev-name">${ev.name}</span>
+        <span class="ev-trigger">${ev.trigger}</span>
+        ${ev.cost ? `<span class="ev-cost">−${ev.cost}G</span>` : ''}
+        ${i >= DEFAULT_EVENT_COUNT ? `<button class="btn btn-danger btn-sm" onclick="removeEvent(${i})">×</button>` : ''}
+      </div>
+      <div class="ev-desc">${ev.desc}</div>
+      <div class="ev-effects">${effectsLabel(ev.effects)}</div>
+      ${ev.trigger === 'random' ? `
+      <div class="ev-prob-row">
+        <label>Probability</label>
+        <input type="range" class="ev-prob" min="0" max="1" step="0.05" value="${ev.prob}"
+          oninput="eventsList[${i}].prob=+this.value; document.getElementById('prob-val-${i}').textContent=(+this.value*100).toFixed(0)+'%'">
+        <span class="ev-prob-val" id="prob-val-${i}">${(ev.prob * 100).toFixed(0)}%</span>
+      </div>` : `<div class="ev-effects" style="color:var(--teal);font-size:10px">Always triggers</div>`}
+    </div>`).join('');
+}
+
+function removeEvent(i) {
+  eventsList.splice(i, 1);
+  renderEvents();
+}
+
+function addCustomEvent() {
+  let effects;
+  try { effects = JSON.parse(document.getElementById('ev-new-effects').value); }
+  catch(e) { alert('Invalid JSON in effects field'); return; }
+  const name = document.getElementById('ev-new-name').value.trim();
+  if (!name) { alert('Please enter an event name.'); return; }
+  eventsList.push({
+    id: 'custom_' + Date.now(),
+    name,
+    desc: document.getElementById('ev-new-desc').value,
+    trigger: document.getElementById('ev-new-trigger').value,
+    prob: +document.getElementById('ev-new-prob').value,
+    cost: +document.getElementById('ev-new-cost').value,
+    enabled: true,
+    effects
+  });
+  document.getElementById('ev-new-name').value = '';
+  document.getElementById('ev-new-desc').value = '';
+  renderEvents();
+}
+
+// ═══════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+renderBuildings();
+renderEvents();
+</script>
+</body>
+</html>
