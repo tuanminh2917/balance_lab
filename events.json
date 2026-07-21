@@ -1,0 +1,682 @@
+[
+  {
+    "id": "fix:_nhap_hoc",
+    "name": "Fix: Nhập học",
+    "desc": "Enrollment intake event at semester start.",
+    "trigger": "semester_start",
+    "prob": 1,
+    "cost": 0,
+    "enabled": true,
+    "branches": [
+      {
+        "S_boost": true
+      }
+    ]
+  },
+  {
+    "id": "fix:_thu_tien",
+    "name": "Fix: Thu tiền cuối kì",
+    "desc": "Mid-semester tuition collection.",
+    "trigger": "semester_mid",
+    "prob": 1,
+    "cost": 0,
+    "enabled": true,
+    "branches": [
+      {
+        "G_flat": "S_total"
+      },
+      {
+        "G_flat": "S_total"
+      }
+    ]
+  },
+      {
+        "id": "tier_0:_maid_cafe_o_sanh_c7",
+        "name": "Tier 0: Maid Cafe ở sảnh C7",
+        "desc": "Một nhóm sinh viên tổ chức mở Maid Cafe cosplay ngay tại sảnh C7 thu hút quá đông người.",
+        "tier": 0,
+        "trigger": "random",
+        "prob": 0.8,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.01,
+                "H": 2
+            },
+            {
+                "H": -1
+            },
+            {
+                "H": -2
+            }
+        ]
+    },
+    {
+        "id": "tier_0:_mat_dep_o_thu_vien",
+        "name": "Tier 0: Mất dép ở thư viện",
+        "desc": "Một sinh viên lên thư viện ôn thi và lúc về phát hiện đôi tổ ong huyền thoại đã \"không cánh mà bay\".",
+        "tier": 0,
+        "trigger": "random",
+        "prob": 0.8,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.01,
+                "H": 1
+            },
+            {
+                "H": -2
+            },
+            {
+                "G_per": -0.01,
+                "H": 2
+            }
+        ]
+    },
+    {
+        "id": "tier_0:_bi_trom_mat_mu_bao_hiem",
+        "name": "Tier 0: Bị trộm mất mũ bảo hiểm",
+        "desc": "Một ông chú đeo khẩu trang mặc áo HUST vừa \"nhấc\" nhẹ chiếc mũ của một nam sinh tại bãi xe.",
+        "tier": 0,
+        "trigger": "random",
+        "prob": 0.8,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.01,
+                "H": 2
+            },
+            {
+                "H": -1
+            },
+            {
+                "H": -2
+            }
+        ]
+    },
+    {
+        "id": "tier_0:_sinh_vat_la_trong_bat_canh",
+        "name": "Tier 0: Sinh vật lạ trong bát canh",
+        "desc": "Sinh viên phát hiện một chú gián đang \"tập bơi\" trong bát canh tại nhà ăn và chụp ảnh lại.",
+        "tier": 0,
+        "trigger": "random",
+        "prob": 0.8,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.01,
+                "H": 2
+            },
+            {
+                "G_per": 0.01,
+                "H": 1
+            },
+            {
+                "H": -3
+            }
+        ]
+    },
+    {
+        "id": "tier_0:_nhay_tiktok_lay_diem_ren_luyen",
+        "name": "Tier 0: Nhảy TikTok lấy Điểm rèn luyện",
+        "desc": "Nhà trường yêu cầu quay video nhảy theo nhạc \"Bách Khoa trong tôi\" để lấy điểm rèn luyện.",
+        "tier": 0,
+        "trigger": "random",
+        "prob": 0.8,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.01,
+                "S_per": 0.02
+            },
+            {
+                "S_per": 0.01
+            },
+            {
+                "S_per": -0.01
+            }
+        ]
+    },
+    {
+        "id": "tier_0:_wibu_cosplay_di_hoc_giai_tich",
+        "name": "Tier 0: Wibu Cosplay đi học Giải tích",
+        "desc": "Một sinh viên cosplay nhân vật anime nổi bật ngồi ngay hàng ghế đầu phòng học tòa D8.",
+        "tier": 0,
+        "trigger": "random",
+        "prob": 0.8,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.01,
+                "A": -2
+            },
+            {
+                "A": 1
+            },
+            {
+                "A": -1
+            }
+        ]
+    },
+    {
+        "id": "tier_0:_dai_chien_giai_tich_tai_hanh_lang",
+        "name": "Tier 0: Đại chiến Giải tích tại hành lang",
+        "desc": "Hai sinh viên cãi nhau nảy lửa vì một người dùng định lý Stolz, người kia dùng quy tắc L'Hôpital.",
+        "tier": 0,
+        "trigger": "random",
+        "prob": 0.8,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.01,
+                "A": 3
+            },
+            {
+                "A": -2
+            },
+            {
+                "A": 1
+            }
+        ]
+    },
+    {
+        "id": "tier_0:_he_thong_gui_xe_bi_loi",
+        "name": "Tier 0: Hệ thống gửi xe bị lỗi",
+        "desc": "Máy quẹt thẻ bỗng nhiên bị hỏng, barie không mở khiến tất cả sinh viên bị kẹt cứng ở nhà xe.",
+        "tier": 0,
+        "trigger": "random",
+        "prob": 0.8,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.01,
+                "H": 2
+            },
+            {
+                "H": -1
+            },
+            {
+                "H": -2
+            }
+        ]
+    },
+    {
+        "id": "tier_0:_ngon_tay_vang_trong_thu_vien",
+        "name": "Tier 0: Ngón tay vàng trong thư viện",
+        "desc": "Một sinh viên sơ hở ngủ gục và bị móc mất ví ngay trong khu vực tự học thư viện Tạ Quang Bửu.",
+        "tier": 0,
+        "trigger": "random",
+        "prob": 0.8,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.01,
+                "H": 2
+            },
+            {
+                "G_per": -0.01,
+                "H": 1
+            },
+            {
+                "H": -1
+            }
+        ]
+    },
+
+    {
+        "id": "tier_1:_sap_mang_luc_dang_ky_tin_chi",
+        "name": "Tier 1: Sập mạng lúc đăng ký tín chỉ",
+        "desc": "Hệ thống mạng trường đột ngột \"quay đều\" đúng lúc sinh viên đang tranh nhau giành slot môn Tích phân.",
+        "tier": 1,
+        "trigger": "random",
+        "prob": 0.6,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.04,
+                "H": 4
+            },
+            {
+                "G_per": -0.02,
+                "A": 2
+            },
+            {
+                "H": -4
+            }
+        ]
+    },
+    {
+        "id": "tier_1:_tac_duong_thang_may_d8",
+        "name": "Tier 1: Tắc đường thang máy D8",
+        "desc": "Hàng dài sinh viên đợi thang máy dài ra tận sảnh, nhiều lớp Giải tích bị muộn giờ khiến giảng viên bực mình.",
+        "tier": 1,
+        "trigger": "random",
+        "prob": 0.6,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.03,
+                "A": 4
+            },
+            {
+                "G_per": -0.02,
+                "H": 3
+            },
+            {
+                "H": -4
+            }
+        ]
+    },
+    {
+        "id": "tier_1:_khung_hoang_may_in_mua_do_an",
+        "name": "Tier 1: Khủng hoảng máy in mùa đồ án",
+        "desc": "Các hàng photo quanh trường đồng loạt tăng giá và báo hết giấy ngay sát deadline nộp đồ án.",
+        "tier": 1,
+        "trigger": "random",
+        "prob": 0.6,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.04,
+                "A": 5
+            },
+            {
+                "G_per": -0.02,
+                "H": 4
+            },
+            {
+                "A": -4
+            }
+        ]
+    },
+    {
+        "id": "tier_1:_mui_huong_ky_tuc_xa",
+        "name": "Tier 1: Mùi hương Ký túc xá",
+        "desc": "Hệ thống máy giặt ở B8 hỏng đúng đợt nồm ẩm. Cả khu KTX bốc mùi \"chua xót\" khó tả.",
+        "tier": 1,
+        "trigger": "random",
+        "prob": 0.6,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.04,
+                "H": 5
+            },
+            {
+                "G_per": -0.02,
+                "H": 2
+            },
+            {
+                "G_per": -0.01,
+                "H": 1
+            }
+        ]
+    },
+    {
+        "id": "tier_1:_meo_hoang_chiem_buc_giang",
+        "name": "Tier 1: Mèo hoang chiếm bục giảng",
+        "desc": "Một bầy mèo đột nhập vào phòng học ngủ ườn trên bàn giáo viên. Sinh viên mải nựng mèo quên nghe giảng.",
+        "tier": 1,
+        "trigger": "random",
+        "prob": 0.6,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.02,
+                "A": 3
+            },
+            {
+                "G_per": -0.04,
+                "S_per": 0.03
+            },
+            {
+                "H": -3
+            }
+        ]
+    },
+    {
+        "id": "tier_1:_chay_linh_kien_thuc_hanh",
+        "name": "Tier 1: Cháy linh kiện thực hành",
+        "desc": "Sinh viên năm nhất thao tác sai làm chập cháy một loạt bo mạch đắt tiền trong phòng thí nghiệm C7.",
+        "tier": 1,
+        "trigger": "random",
+        "prob": 0.6,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.05,
+                "A": 4
+            },
+            {
+                "G_per": -0.02,
+                "A": 2
+            },
+            {
+                "H": -5
+            }
+        ]
+    },
+    {
+        "id": "tier_1:_tranh_chap_quang_truong_c9",
+        "name": "Tier 1: Tranh chấp Quảng trường C9",
+        "desc": "Hai câu lạc bộ lớn tranh nhau vị trí \"đắc địa\" nhất ở C9 để đặt standee tuyển thành viên.",
+        "tier": 1,
+        "trigger": "random",
+        "prob": 0.6,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.03,
+                "S_per": 0.04
+            },
+            {
+                "S_per": 0.02
+            },
+            {
+                "S_per": -0.04
+            }
+        ]
+    },
+    {
+        "id": "tier_1:_may_ban_nuoc_nuot_tien",
+        "name": "Tier 1: Máy bán nước \"nuốt\" tiền",
+        "desc": "Cỗ máy bán nước tự động mới liên tục trừ tiền thẻ nhưng không nhả nước, sinh viên la ó.",
+        "tier": 1,
+        "trigger": "random",
+        "prob": 0.6,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.03,
+                "H": 4
+            },
+            {
+                "G_per": -0.01,
+                "H": 2
+            },
+            {
+                "H": -4
+            }
+        ]
+    },
+    {
+        "id": "tier_1:_thu_thach_the_duc_5000m",
+        "name": "Tier 1: Thử thách Thể dục 5000m",
+        "desc": "Bộ môn Thể dục áp dụng chuẩn đầu ra mới: chạy 5000m. Sinh viên nằm la liệt ở sân vận động.",
+        "tier": 1,
+        "trigger": "random",
+        "prob": 0.6,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.03,
+                "H": 5
+            },
+            {
+                "G_per": -0.02,
+                "A": -2
+            },
+            {
+                "H": -5
+            }
+        ]
+    },
+
+    {
+        "id": "tier_2:_thieu_ban_ghe_lop_hoc",
+        "name": "Tier 2: Thiếu bàn ghế lớp học",
+        "desc": "Một số lớp học không đủ bàn ghế cho sinh viên phải đứng học.",
+        "tier": 2,
+        "trigger": "random",
+        "prob": 0.4,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.07,
+                "H": 6
+            },
+            {
+                "G_per": -0.03,
+                "H": 3
+            },
+            {
+                "H": -8
+            }
+        ]
+    },
+    {
+        "id": "tier_2:_lich_hoc_qua_day",
+        "name": "Tier 2: Lịch học quá dày",
+        "desc": "Lịch học mới giúp tăng tiến độ nhưng sinh viên bắt đầu mệt mỏi, quá tải.",
+        "tier": 2,
+        "trigger": "random",
+        "prob": 0.4,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.07,
+                "A": 5
+            },
+            {
+                "A": 8,
+                "S_per": -0.08
+            },
+            {
+                "G_per": -0.06,
+                "H": 6
+            }
+        ]
+    },
+    {
+        "id": "tier_2:_giang_vien_gioi_nhung_kho_tinh",
+        "name": "Tier 2: Giảng viên giỏi nhưng khó tính",
+        "desc": "Một giảng viên có chuyên môn cao muốn về trường nhưng phong cách dạy khá căng thẳng.",
+        "tier": 2,
+        "trigger": "random",
+        "prob": 0.4,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.07,
+                "A": 7
+            },
+            {
+                "G_per": -0.1,
+                "A": 9
+            },
+            {
+                "G_per": -0.06,
+                "A": 5
+            }
+        ]
+    },
+    {
+        "id": "tier_2:_an_ninh_khuon_vien",
+        "name": "Tier 2: An ninh khuôn viên",
+        "desc": "Gần đây có vài phản ánh về tình trạng mất cắp đồ đạc trong khuôn viên trường.",
+        "tier": 2,
+        "trigger": "random",
+        "prob": 0.4,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.07,
+                "H": 5
+            },
+            {
+                "G_per": -0.1,
+                "H": 8
+            },
+            {
+                "G_per": -0.06,
+                "H": 5
+            }
+        ]
+    },
+    {
+        "id": "tier_2:_ap_luc_ky_thi",
+        "name": "Tier 2: Áp lực kỳ thi",
+        "desc": "Sinh viên vô cùng căng thẳng và áp lực trước đợt kiểm tra giữa kỳ.",
+        "tier": 2,
+        "trigger": "random",
+        "prob": 0.4,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.07,
+                "H": 6
+            },
+            {
+                "G_per": -0.09,
+                "A": 6
+            },
+            {
+                "G_per": -0.06,
+                "H": 8
+            }
+        ]
+    },
+    {
+        "id": "tier_2:_cap_nhat_cong_nghe_hoc_tap",
+        "name": "Tier 2: Cập nhật công nghệ học tập",
+        "desc": "Khoa đề xuất ứng dụng một hệ thống học trực tuyến mới để hiện đại hóa.",
+        "tier": 2,
+        "trigger": "random",
+        "prob": 0.4,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.07,
+                "H": 4
+            },
+            {
+                "G_per": -0.09,
+                "A": 5
+            },
+            {
+                "G_per": -0.08,
+                "A": 4
+            }
+        ]
+    },
+    {
+        "id": "tier_2:_le_hoi_cau_lac_bo",
+        "name": "Tier 2: Lễ hội câu lạc bộ",
+        "desc": "Hội sinh viên muốn tổ chức một sự kiện quy mô để kéo lại tinh thần phong trào.",
+        "tier": 2,
+        "trigger": "random",
+        "prob": 0.4,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.07,
+                "H": 7
+            },
+            {
+                "G_per": -0.09,
+                "S_per": 0.04
+            },
+            {
+                "G_per": -0.06,
+                "H": 5
+            }
+        ]
+    },
+    {
+        "id": "tier_2:_phu_huynh_phan_anh",
+        "name": "Tier 2: Phụ huynh phản ánh",
+        "desc": "Một số phụ huynh gọi điện lo lắng về chất lượng học tập và đời sống sinh viên.",
+        "tier": 2,
+        "trigger": "random",
+        "prob": 0.4,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.06,
+                "H": 6
+            },
+            {
+                "G_per": -0.09,
+                "A": 6
+            },
+            {
+                "G_per": -0.07,
+                "H": 5
+            }
+        ]
+    },
+    {
+        "id": "tier_2:_khong_gian_tu_hoc_xuong_cap",
+        "name": "Tier 2: Không gian tự học xuống cấp",
+        "desc": "Khu tự học cũ ẩm thấp và thiếu tiện nghi làm sinh viên ít sử dụng thư viện.",
+        "tier": 2,
+        "trigger": "random",
+        "prob": 0.4,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.07,
+                "H": 5
+            },
+            {
+                "G_per": -0.1,
+                "A": 6
+            },
+            {
+                "G_per": -0.06,
+                "H": 5
+            }
+        ]
+    },
+    {
+        "id": "tier_2:_chien_dich_tuyen_sinh",
+        "name": "Tier 2: Chiến dịch tuyển sinh",
+        "desc": "Trường có cơ hội thực hiện chiến dịch quảng bá để tăng lượng sinh viên đăng ký.",
+        "tier": 2,
+        "trigger": "random",
+        "prob": 0.4,
+        "cost": 0,
+        "enabled": true,
+        "branches": [
+            {
+                "G_per": -0.07,
+                "S_per": 0.04
+            },
+            {
+                "G_per": -0.09,
+                "S_per": 0.05
+            },
+            {
+                "G_per": -0.06,
+                "S_per": 0.02
+            }
+        ]
+    }
+]
